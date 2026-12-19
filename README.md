@@ -11,15 +11,11 @@ https://thetribunl.com/pay-on-complete/
 
 ## Install
 
-PyPI publishing is pending. Until it lands, install from GitHub:
-
 ```bash
-pip install "git+https://github.com/tribunl/langchain-tribunl.git@v0.1.0"
+pip install langchain-tribunl
 # For the gate middleware (LangChain v1 agents):
-pip install "langchain-tribunl[middleware] @ git+https://github.com/tribunl/langchain-tribunl.git@v0.1.0"
+pip install "langchain-tribunl[middleware]"
 ```
-
-After PyPI publish, `pip install langchain-tribunl` will work.
 
 Get an API key at https://thetribunl.com/account/ and set it:
 
