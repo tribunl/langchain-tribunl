@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "langchain-tribunl"
+version = "0.1.0"
+description = "LangChain adapter for Tribunl: Precedent check before submit, independent TEE complete/reject verdict before pay or release, reputation and badge lookup"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Tribunl" }]
+keywords = ["langchain", "langchain-tools", "tribunl", "evaluation", "verdict", "precedent", "agent", "pay-on-complete"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "langchain-core>=0.3,<2",
+    "tribunl>=0.1.9",
+]
+
+[project.optional-dependencies]
+middleware = ["langchain>=1.0,<2"]
+test = ["pytest>=8", "langchain>=1.0,<2"]
+
+[project.urls]
+Homepage = "https://thetribunl.com"
+Documentation = "https://thetribunl.com/docs/"
+Repository = "https://github.com/tribunl/langchain-tribunl"
+
+[tool.setuptools.packages.find]
+include = ["langchain_tribunl*"]
+
+[tool.setuptools.package-data]
+langchain_tribunl = ["py.typed"]

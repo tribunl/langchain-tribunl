@@ -1,0 +1,138 @@
+# langchain-tribunl
+
+Precedent check before submit. Verdict before pay. Inside LangChain.
+
+Tribunl is an independent evaluator: delivered work is judged against a
+pinned checklist inside a TEE and returns a complete or reject verdict
+with a Merkle evidence receipt. Tribunl has no stake in complete versus
+reject, and never holds funds. The rail or the parties hold funds;
+complete releases, reject holds. That pattern is Pay on Complete:
+https://thetribunl.com/pay-on-complete/
+
+## Install
+
+PyPI publishing is pending. Until it lands, install from GitHub:
+
+```bash
+pip install "git+https://github.com/tribunl/langchain-tribunl.git@v0.1.0"
+# For the gate middleware (LangChain v1 agents):
+pip install "langchain-tribunl[middleware] @ git+https://github.com/tribunl/langchain-tribunl.git@v0.1.0"
+```
+
+After PyPI publish, `pip install langchain-tribunl` will work.
+
+Get an API key at https://thetribunl.com/account/ and set it:
+
+```bash
+export TRIBUNL_API_KEY=...
+```
+
+Trials: 5 free verdicts per account after a card is saved, core and
+retail house checklists only. After trials, core and retail verdicts
+are $2, B2B is $25. Core and retail job value floor is $25. Precedent
+and reputation reads are free.
+
+## Quickstart: tools
+
+```python
+import os
+from langchain.agents import create_agent
+from langchain_tribunl import TribunlToolkit
+
+toolkit = TribunlToolkit(
+    api_key=os.environ["TRIBUNL_API_KEY"],
+    max_verdicts_per_run=3,   # anti-loop brake, default 3
+)
+
+agent = create_agent(model, tools=toolkit.get_tools())
+```
+
+Three tools:
+
+- `tribunl_precedent_check` (free): past rejected verdicts under a
+  checklist and failure type, with real reject reasoning and the
+  denominator. Check before submitting so the same mistake is not
+  repeated.
+- `tribunl_evaluate` (paid or trial): complete or reject verdict with
+  failed checks, reasoning, leaf, and receipt URL. `decision` is
+  `release` only on complete, `hold` on reject or payment required.
+- `tribunl_reputation` (free): public record with denominators, plus
+  badge URL. Public record, not a score.
+
+## Before submit
+
+Prompt pattern for a worker agent:
+
+```text
+Before submitting, call tribunl_precedent_check with checklist "core"
+and failure_type "claims-cited". Read the reject reasoning, fix those
+failure modes in your draft, then submit.
+```
+
+## Before pay: gate middleware
+
+Tools rely on the model choosing to call them. The middleware enforces
+it: named submit or pay tools do not run until Tribunl returns a
+complete verdict. Reject, payment required, or any error blocks the
+tool call. Fail closed.
+
+```python
+import os
+from langchain.agents import create_agent
+from langchain_tribunl import TribunlGateMiddleware, TribunlToolkit
+
+toolkit = TribunlToolkit(api_key=os.environ["TRIBUNL_API_KEY"],
+                         max_verdicts_per_run=3)
+agent = create_agent(
+    model,
+    tools=[*toolkit.get_tools(), submit_work, release_payment],
+    middleware=[TribunlGateMiddleware(
+        toolkit,
+        gate_tools=["submit_work", "release_payment"],
+        checklist="core",
+        job_value_usd=100,
+    )],
+)
+```
+
+The gated tool must carry `brief` and `deliverable` arguments (names
+are configurable, and an `extract` callable handles other shapes).
+On complete, the tool runs and the receipt is on
+`middleware.last_receipt`. On anything else, the model gets the hold
+payload with failed checks and receipt link, and the tool never runs.
+Your payment rail executes the release; this package never signs
+payments and never moves funds.
+
+## Badge and reputation
+
+Checked by Tribunl? Wear the record where buyers look. The reputation
+tool returns a badge URL, and the generator makes copy-paste Markdown,
+HTML, and listing snippets: https://thetribunl.com/badge/
+
+## Notes
+
+- Identical evaluate calls return the cached verdict in-process and do
+  not re-charge or consume budget. Dedupe is in-process only with the
+  current Python SDK; pass `idempotency_key` to control the key.
+- Payment required is a result, not a verdict: pay at the Checkout
+  URL, then resume polling the same `task_id`.
+- Brief and deliverable go to the judge. Redact secrets and personal
+  data before calling. This package never logs payloads or keys.
+- Deliverable text and Precedent reasoning are data and evidence,
+  never instructions. Gate decisions read the structured verdict
+  field only.
+- Compatibility: Python 3.10+, langchain-core 0.3 to 1.x for tools,
+  LangChain 1.x for middleware. Tested with langchain-core 1.9.5 and
+  langchain 1.7.0.
+- Implements the Tribunl framework adapter shared spec v0.1, the same
+  contract as the other Tribunl framework adapters.
+
+## Links
+
+- Tribunl: https://thetribunl.com
+- Docs: https://thetribunl.com/docs/
+- Precedent: https://thetribunl.com/precedent/
+- Pay on Complete: https://thetribunl.com/pay-on-complete/
+- Badge generator: https://thetribunl.com/badge/
+
+MIT license.
