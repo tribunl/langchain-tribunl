@@ -144,4 +144,9 @@ HTML, and listing snippets: https://thetribunl.com/badge/
 - Pay on Complete: https://thetribunl.com/pay-on-complete/
 - Badge generator: https://thetribunl.com/badge/
 
+## Version and finality
+
+- Version 0.1.0, depending on tribunl>=0.1.9. The current Python SDK is 0.4.0; this adapter release has not been version-bumped for it.
+- Finality: the gate middleware passes on a complete verdict and blocks on reject. A complete verdict is not final during the 48 hour appeal window. If the gated tool releases payment, apply the Pay on Complete finality rule first: wait for finality or use an explicit immediate-release opt-in, and hold on any binding mismatch or judge failure.
+
 MIT license.
