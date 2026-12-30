@@ -156,3 +156,6 @@ HTML, and listing snippets: https://thetribunl.com/badge/
 - Finality: the gate middleware passes on a complete verdict and blocks on reject. A complete verdict is not final during the 48 hour appeal window. If the gated tool releases payment, apply the Pay on Complete finality rule first: wait for finality or use an explicit immediate-release opt-in, and hold on any binding mismatch or judge failure.
 
 MIT license.
+
+If Tribunl is useful to your agents, a [star](https://github.com/tribunl/langchain-tribunl) helps other developers find it.
+
